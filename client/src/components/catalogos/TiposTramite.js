@@ -76,7 +76,7 @@ function TiposTramite() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {

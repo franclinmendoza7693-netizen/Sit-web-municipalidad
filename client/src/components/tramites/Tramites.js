@@ -119,7 +119,7 @@ function Tramites() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -151,7 +151,7 @@ function Tramites() {
       ),
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Guardar y notificar",
       cancelButtonText: "Cancelar",
       preConfirm: () => ({
@@ -206,7 +206,7 @@ function Tramites() {
       inputValue: val.prioridad,
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Guardar corrección",
       cancelButtonText: "Cancelar"
     }).then((result) => {
