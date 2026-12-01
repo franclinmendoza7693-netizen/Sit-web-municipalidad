@@ -91,9 +91,9 @@ function ModeloML() {
     const maximo = Math.max(1, ...evaluacion.clases.map((c) => evaluacion.matriz_confusion[c][c]));
     const alfa = Math.min(1, valor / maximo);
     if (real === pred) {
-      return { background: `rgba(14, 124, 123, ${0.12 + alfa * 0.75})`, color: alfa > 0.5 ? "#fff" : "#1f2a44" };
+      return { background: `rgba(31, 122, 77, ${0.12 + alfa * 0.75})`, color: alfa > 0.5 ? "#fff" : "#14342b" };
     }
-    return { background: valor > 0 ? `rgba(180, 35, 24, ${0.08 + alfa * 0.4})` : "#f5f7fa", color: "#1f2a44" };
+    return { background: valor > 0 ? `rgba(180, 35, 24, ${0.08 + alfa * 0.4})` : "#f6f9f8", color: "#14342b" };
   }
 
   return (

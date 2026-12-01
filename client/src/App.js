@@ -92,7 +92,7 @@ function App() {
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, salir",
       cancelButtonText: "Cancelar"
     }).then((result) => {

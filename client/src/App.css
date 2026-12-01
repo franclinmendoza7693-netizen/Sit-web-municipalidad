@@ -12,15 +12,15 @@
 
 :root {
   /* Paleta base */
-  --tinta: #1f2a44;          /* texto principal y menu lateral */
-  --tinta-suave: #5b6678;    /* textos secundarios */
-  --papel: #eef1f4;          /* fondo de la aplicacion */
+  --tinta: #14342b;          /* texto principal y menu lateral */
+  --tinta-suave: #55685f;    /* textos secundarios */
+  --papel: #eef3f0;          /* fondo de la aplicacion */
   --blanco: #ffffff;         /* paneles */
-  --linea: #d5dbe3;          /* bordes */
-  --linea-suave: #e7ebf0;
-  --sello: #0e7c7b;          /* accion principal (color del tampon) */
-  --sello-oscuro: #0a5f5e;
-  --sello-claro: #e3f2f1;
+  --linea: #d3ded8;          /* bordes */
+  --linea-suave: #e5ece8;
+  --sello: #1f7a4d;          /* accion principal (color del tampon) */
+  --sello-oscuro: #17603c;
+  --sello-claro: #e3f3ea;
 
   /* Prioridad (resultado del Machine Learning) */
   --alta: #c2410c;
@@ -83,7 +83,7 @@ h1, h2, h3, h4 {
 
 .menu {
   background: var(--tinta);
-  color: #c9d1de;
+  color: #ccdbd4;
   padding: 24px 16px;
   position: sticky;
   top: 0;
@@ -108,11 +108,11 @@ h1, h2, h3, h4 {
   height: 44px;
   flex: none;
   border-radius: 50%;
-  border: 2px solid #7fc8c6;
-  box-shadow: inset 0 0 0 3px var(--tinta), inset 0 0 0 4px #7fc8c6;
+  border: 2px solid #8fd8ac;
+  box-shadow: inset 0 0 0 3px var(--tinta), inset 0 0 0 4px #8fd8ac;
   display: grid;
   place-items: center;
-  color: #7fc8c6;
+  color: #8fd8ac;
   font-weight: 700;
   font-size: 13px;
   letter-spacing: 0.04em;
@@ -127,12 +127,12 @@ h1, h2, h3, h4 {
 
 .marca-texto span {
   font-size: 13px;
-  color: #93a0b4;
+  color: #97b0a4;
 }
 
 .menu-grupo {
   font-size: 12.5px;
-  color: #8692a6;
+  color: #8aa297;
   margin: 18px 10px 6px;
 }
 
@@ -143,7 +143,7 @@ h1, h2, h3, h4 {
   width: 100%;
   border: 0;
   background: transparent;
-  color: #d3dae5;
+  color: #d5e3dc;
   text-align: left;
   padding: 9px 12px;
   border-radius: var(--radio-control);
@@ -175,7 +175,7 @@ h1, h2, h3, h4 {
   margin-top: auto;
   padding: 16px 10px 0;
   font-size: 12.5px;
-  color: #7c879b;
+  color: #80978c;
 }
 
 .contenido {
@@ -306,7 +306,7 @@ h1, h2, h3, h4 {
 }
 
 .card-footer {
-  background: #f7f9fb;
+  background: #f8fbf9;
   border-top: 1px solid var(--linea-suave);
   padding: 12px 18px;
   display: flex;
@@ -342,7 +342,7 @@ h1, h2, h3, h4 {
    --------------------------------------------------------------------- */
 .input-group-text {
   min-width: 118px;
-  background: #f5f7fa;
+  background: #f6f9f8;
   border-color: var(--linea);
   color: var(--tinta-suave);
   font-size: 14px;
@@ -380,7 +380,7 @@ h1, h2, h3, h4 {
 }
 
 .form-control::placeholder {
-  color: #9aa4b4;
+  color: #9db1a8;
 }
 
 textarea.form-control {
@@ -434,8 +434,8 @@ textarea.form-control {
 
 .btn-warning:hover,
 .btn-warning:focus {
-  background: #2c3b5e;
-  border-color: #2c3b5e;
+  background: #325846;
+  border-color: #325846;
   color: var(--blanco);
 }
 
@@ -448,7 +448,7 @@ textarea.form-control {
 .btn-info:hover,
 .btn-info:focus {
   background: var(--papel);
-  border-color: #b9c2cf;
+  border-color: #bcccc5;
   color: var(--tinta);
 }
 
@@ -501,9 +501,9 @@ textarea.form-control {
 }
 
 .table-striped > tbody > tr:nth-of-type(odd) > * {
-  --bs-table-bg-type: #f8fafc;
-  --bs-table-accent-bg: #f8fafc;
-  --bs-table-striped-bg: #f8fafc;
+  --bs-table-bg-type: #f9fcfa;
+  --bs-table-accent-bg: #f9fcfa;
+  --bs-table-striped-bg: #f9fcfa;
 }
 
 .table > tbody tr:hover > * {
@@ -548,7 +548,7 @@ textarea.form-control {
   font-size: 30px;
   display: block;
   margin-bottom: 8px;
-  color: #a6b0bf;
+  color: #a9bcb3;
 }
 
 /* Barra de busqueda/filtros sobre las tablas */
@@ -987,7 +987,7 @@ tr.atendido > td { opacity: 0.6; }
   background: transparent;
   padding: 0 2px;
   font-size: 24px;
-  color: #c4ccd8;
+  color: #c7d5cf;
   line-height: 1;
 }
 
@@ -997,7 +997,7 @@ tr.atendido > td { opacity: 0.6; }
 }
 
 .estrellas i {
-  color: #c4ccd8;
+  color: #c7d5cf;
   font-size: 14px;
 }
 
@@ -1053,7 +1053,7 @@ tr.atendido > td { opacity: 0.6; }
 
 .login-marca {
   background: var(--tinta);
-  color: #c9d1de;
+  color: #ccdbd4;
   padding: 48px 56px;
   display: flex;
   flex-direction: column;
@@ -1085,7 +1085,7 @@ tr.atendido > td { opacity: 0.6; }
 }
 
 .login-puntos i {
-  color: #7fc8c6;
+  color: #8fd8ac;
   margin-right: 12px;
   font-size: 18px;
 }
