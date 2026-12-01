@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError } from '../../config';
+import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -87,7 +87,7 @@ function Postulantes() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -119,7 +119,7 @@ function Postulantes() {
 
   const verCV = (val) => {
     MySwal.fire({
-      title: val.nombres + " " + val.apellidos,
+      titleText: val.nombres + " " + val.apellidos,
       html: (
         <div className="swal-izquierda">
           <p className="text-secondary">{GRADOS[val.grado_academico]}, {val.anios_experiencia} años de experiencia. {val.correo}</p>
@@ -156,7 +156,7 @@ function Postulantes() {
         setConvocatoriaId(response.data[0].id);
         getPostulantes(response.data[0].id);
       }
-    });
+    }).catch(avisarError);
   }, []);
 
   const editarPostulante = (val) => {
@@ -266,8 +266,8 @@ function Postulantes() {
                 }}
                 className="form-control" aria-describedby="p-tel" />
             </div>
-            <div className="d-flex gap-2 mb-3">
-              <div className="input-group">
+            <div className="d-flex flex-wrap gap-2 mb-3" style={{ gridColumn: "1 / -1" }}>
+              <div className="input-group" style={{ flex: "1 1 220px", maxWidth: 320 }}>
                 <span className="input-group-text" style={{ minWidth: 0 }} id="p-gra">Grado</span>
                 <select className="form-select" value={grado_academico} aria-describedby="p-gra"
                   onChange={(event) => {
@@ -276,7 +276,7 @@ function Postulantes() {
                   {Object.keys(GRADOS).map((g) => <option key={g} value={g}>{GRADOS[g]}</option>)}
                 </select>
               </div>
-              <div className="input-group" style={{ maxWidth: 160 }}>
+              <div className="input-group" style={{ flex: "0 1 160px" }}>
                 <span className="input-group-text" style={{ minWidth: 0 }} id="p-exp">Años</span>
                 <input type="number" min="0" value={anios_experiencia}
                   onChange={(event) => {
