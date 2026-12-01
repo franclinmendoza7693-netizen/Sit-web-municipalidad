@@ -58,7 +58,7 @@ export const ESTADOS = {
 };
 
 // Color de los botones de SweetAlert2 (mismo color "sello" del App.css)
-export const COLOR_SELLO = "#0e7c7b";
+export const COLOR_SELLO = "#1f7a4d";
 export const COLOR_PELIGRO = "#b42318";
 
 // "2026-11-24" o "2026-11-24 10:30:00"  ->  "24 nov. 2026"

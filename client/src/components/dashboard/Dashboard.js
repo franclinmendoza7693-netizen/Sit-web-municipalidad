@@ -13,7 +13,7 @@ const COLOR_ESTADO = {
   OBSERVADO: "#b7791f",
   APROBADO: "#3f7d58",
   RECHAZADO: "#b42318",
-  FINALIZADO: "#1f2a44"
+  FINALIZADO: "#14342b"
 };
 
 const COLOR_PRIORIDAD = { ALTA: "#c2410c", MEDIA: "#b7791f", BAJA: "#3f7d58" };
