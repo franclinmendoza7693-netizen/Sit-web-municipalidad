@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, mensajeError } from '../../config';
+import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -65,10 +65,10 @@ function Convocatorias() {
 
   const update = () => {
     if (!validar()) return;
-    Axios.put(`${API}/convocatoria/update`, { id: id, ...datosFormulario() }).then(() => {
+    Axios.put(`${API}/convocatoria/update`, { id: id, ...datosFormulario() }).then((response) => {
       getConvocatorias();
       limpiarCampo();
-      MySwal.fire({ title: "Convocatoria actualizada", text: `Se guardaron los cambios de ${codigo}.`, icon: "success", confirmButtonColor: COLOR_SELLO });
+      MySwal.fire({ title: "Convocatoria actualizada", text: response.data, icon: "success", confirmButtonColor: COLOR_SELLO });
     }).catch((error) => {
       MySwal.fire({ title: "No se actualizó", text: mensajeError(error), icon: "error", confirmButtonColor: COLOR_SELLO });
     });
@@ -81,7 +81,7 @@ function Convocatorias() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -107,7 +107,7 @@ function Convocatorias() {
 
   useEffect(() => {
     getConvocatorias();
-    Axios.get(`${API}/areas`).then((response) => setAreas(response.data));
+    Axios.get(`${API}/areas`).then((response) => setAreas(response.data)).catch(avisarError);
   }, []);
 
   const editarConvocatoria = (val) => {

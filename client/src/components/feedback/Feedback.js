@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, mensajeError } from '../../config';
+import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -50,7 +50,7 @@ function Feedback() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -72,7 +72,7 @@ function Feedback() {
     });
     Axios.get(`${API}/feedback/resumen`).then((response) => {
       setResumen(response.data);
-    });
+    }).catch(avisarError);
   }
 
   useEffect(() => {

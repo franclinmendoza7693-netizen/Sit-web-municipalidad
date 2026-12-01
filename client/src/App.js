@@ -60,6 +60,9 @@ function App() {
           borrarSesion();
           setUsuario(null);
           Swal.fire({ title: "Sesión vencida", text: "Vuelve a iniciar sesión para continuar.", icon: "info", confirmButtonColor: COLOR_SELLO });
+          // La pantalla que hizo la peticion ya no existe: se detiene aqui para
+          // que su .catch() no tape este aviso con otro
+          return new Promise(() => { });
         }
         return Promise.reject(error);
       }
@@ -89,7 +92,7 @@ function App() {
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, salir",
       cancelButtonText: "Cancelar"
     }).then((result) => {

@@ -10,7 +10,7 @@ import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
 import Dropdown from 'react-bootstrap/Dropdown';
-import { API, ESTADOS, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, formatoFechaHora, mensajeError } from '../../config';
+import { API, ESTADOS, COLOR_SELLO, COLOR_PELIGRO, formatoFecha, formatoFechaHora, mensajeError, avisarError, leerSesion } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -18,6 +18,10 @@ const NOMBRE_PRIORIDAD = { ALTA: "Alta", MEDIA: "Media", BAJA: "Baja" };
 const PENDIENTE = (estado) => ["APROBADO", "RECHAZADO", "FINALIZADO"].indexOf(estado) === -1;
 
 function Tramites() {
+
+  // Solo el administrador puede eliminar expedientes (el servidor tambien lo exige)
+  const sesion = leerSesion();
+  const esAdmin = !!sesion && sesion.usuario.rol === "ADMINISTRADOR";
 
   const [ciudadano_id, setCiudadanoId] = useState("");
   const [tipo_tramite_id, setTipoTramiteId] = useState("");
@@ -99,7 +103,7 @@ function Tramites() {
       limpiarCampo();
       MySwal.fire({
         title: "Expediente actualizado",
-        text: `Prioridad recalculada: ${NOMBRE_PRIORIDAD[response.data.prioridad]}.`,
+        text: `Prioridad actual: ${NOMBRE_PRIORIDAD[response.data.prioridad]}.`,
         icon: "success",
         confirmButtonColor: COLOR_SELLO
       });
@@ -115,7 +119,7 @@ function Tramites() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -147,7 +151,7 @@ function Tramites() {
       ),
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Guardar y notificar",
       cancelButtonText: "Cancelar",
       preConfirm: () => ({
@@ -189,7 +193,7 @@ function Tramites() {
         confirmButtonColor: COLOR_SELLO,
         confirmButtonText: "Cerrar"
       });
-    });
+    }).catch(avisarError);
   }
 
   // El personal corrige la prioridad: el caso se suma al dataset (aprendizaje continuo)
@@ -202,7 +206,7 @@ function Tramites() {
       inputValue: val.prioridad,
       showCancelButton: true,
       confirmButtonColor: COLOR_SELLO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Guardar corrección",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -240,9 +244,9 @@ function Tramites() {
   }
 
   const getCatalogos = () => {
-    Axios.get(`${API}/ciudadanos`).then((response) => setCiudadanos(response.data));
-    Axios.get(`${API}/tipos`).then((response) => setTipos(response.data));
-    Axios.get(`${API}/empleados`).then((response) => setEmpleados(response.data));
+    Axios.get(`${API}/ciudadanos`).then((response) => setCiudadanos(response.data)).catch(avisarError);
+    Axios.get(`${API}/tipos`).then((response) => setTipos(response.data)).catch(avisarError);
+    Axios.get(`${API}/empleados`).then((response) => setEmpleados(response.data)).catch(avisarError);
   }
 
   useEffect(() => {
@@ -511,8 +515,10 @@ function Tramites() {
                               <Dropdown.Menu>
                                 <Dropdown.Item onClick={() => verHistorial(val)}><i className="bi bi-clock-history me-2"></i>Ver historial</Dropdown.Item>
                                 <Dropdown.Item onClick={() => corregirPrioridad(val)}><i className="bi bi-sliders me-2"></i>Corregir prioridad</Dropdown.Item>
-                                <Dropdown.Divider />
-                                <Dropdown.Item className="text-danger" onClick={() => deleteTramite(val.id, val.codigo_expediente)}><i className="bi bi-trash me-2"></i>Eliminar</Dropdown.Item>
+                                {esAdmin && <>
+                                  <Dropdown.Divider />
+                                  <Dropdown.Item className="text-danger" onClick={() => deleteTramite(val.id, val.codigo_expediente)}><i className="bi bi-trash me-2"></i>Eliminar</Dropdown.Item>
+                                </>}
                               </Dropdown.Menu>
                             </Dropdown>
                           </div>

@@ -40,6 +40,7 @@ router.post("/postulante/create", (req, res) => {
 });
 
 // Lista los postulantes con su evaluacion (si ya fue evaluado) ordenados por puntaje
+// Solo el administrador (ver middleware/auth.js): son datos personales
 router.get("/postulantes/:convocatoria_id", (req, res) => {
     const convocatoria_id = req.params.convocatoria_id;
 

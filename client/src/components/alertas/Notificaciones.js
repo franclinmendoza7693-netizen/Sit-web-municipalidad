@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, ESTADOS, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError } from '../../config';
+import { API, ESTADOS, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -49,7 +49,7 @@ function Notificaciones() {
   const marcarLeida = (id) => {
     Axios.put(`${API}/notificacion/leido/${id}`).then(() => {
       getNotificaciones();
-    });
+    }).catch(avisarError);
   }
 
   const deleteNotificacion = (id, titulo) => {
@@ -59,7 +59,7 @@ function Notificaciones() {
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: COLOR_PELIGRO,
-      cancelButtonColor: "#5b6678",
+      cancelButtonColor: "#55685f",
       confirmButtonText: "Sí, eliminar",
       cancelButtonText: "Cancelar"
     }).then((result) => {
@@ -83,7 +83,7 @@ function Notificaciones() {
 
   useEffect(() => {
     getNotificaciones();
-    Axios.get(`${API}/notificacion/tramites`).then((response) => setTramites(response.data));
+    Axios.get(`${API}/notificacion/tramites`).then((response) => setTramites(response.data)).catch(avisarError);
   }, []);
 
   const limpiarCampo = () => {

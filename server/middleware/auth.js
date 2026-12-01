@@ -75,13 +75,17 @@ function verificarToken(req, res, next) {
 
 // Rutas donde SOLO el administrador puede crear, editar o eliminar
 // (el trabajador si puede consultarlas con GET)
-const RUTAS_SOLO_ADMIN = ["/area", "/tipo", "/empleado", "/usuario", "/ml/entrenar", "/convocatoria", "/postulante", "/curriculos"];
+const RUTAS_SOLO_ADMIN = ["/area", "/tipo", "/empleado", "/usuario", "/ml/entrenar", "/convocatoria", "/postulante", "/curriculos", "/tramite/delete"];
+
+// Rutas con datos personales: solo el ADMINISTRADOR, tambien para consultar
+const RUTAS_SOLO_ADMIN_SIEMPRE = ["/postulantes"];
 
 function soloAdminEnEscritura(req, res, next) {
     const esEscritura = req.method !== "GET";
     const ruta = req.path.toLowerCase();
     const esRutaAdmin = RUTAS_SOLO_ADMIN.some((protegida) => ruta === protegida || ruta.startsWith(protegida + "/"));
-    if (esEscritura && esRutaAdmin && (!req.usuario || req.usuario.rol !== "ADMINISTRADOR")) {
+    const siempre = RUTAS_SOLO_ADMIN_SIEMPRE.some((protegida) => ruta === protegida || ruta.startsWith(protegida + "/"));
+    if (((esEscritura && esRutaAdmin) || siempre) && (!req.usuario || req.usuario.rol !== "ADMINISTRADOR")) {
         return res.status(403).send("Su rol de trabajador no permite esta acción. Pida ayuda a un administrador.");
     }
     next();

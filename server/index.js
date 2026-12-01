@@ -22,6 +22,12 @@ const auth = require("./middleware/auth");
 app.use(auth.verificarToken);
 app.use(auth.soloAdminEnEscritura);
 
+// validarPeticion -> rechaza datos con formato o valores no permitidos
+// verificarExiste -> 404 al editar o eliminar algo que no existe
+const validar = require("./middleware/validar");
+app.use(validar.validarPeticion);
+app.use(validar.verificarExiste);
+
 // ---------------------------------------------------------------------
 // Ruta de prueba: http://localhost:3001/
 // ---------------------------------------------------------------------
@@ -69,6 +75,15 @@ app.use(convocatoriaRoutes);
 app.use(postulanteRoutes);
 // ===================== FIN BLOQUE INTEGRANTE 3 =======================
 
+
+// ---------------------------------------------------------------------
+// Errores no controlados: mensaje corto, sin mostrar rutas del servidor
+// ---------------------------------------------------------------------
+app.use((err, req, res, next) => {
+    console.log(err);
+    const estado = err.status || 500;
+    res.status(estado).send(estado < 500 ? "La petición no tiene un formato válido." : "Ocurrió un error en el servidor.");
+});
 
 app.listen(3001, () => {
     console.log("corriendo en el puerto 3001");

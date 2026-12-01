@@ -13,7 +13,7 @@ const COLOR_ESTADO = {
   OBSERVADO: "#b7791f",
   APROBADO: "#3f7d58",
   RECHAZADO: "#b42318",
-  FINALIZADO: "#1f2a44"
+  FINALIZADO: "#14342b"
 };
 
 const COLOR_PRIORIDAD = { ALTA: "#c2410c", MEDIA: "#b7791f", BAJA: "#3f7d58" };
@@ -34,10 +34,10 @@ function Dashboard() {
     }).catch((err) => {
       setError(mensajeError(err));
     });
-    Axios.get(`${API}/dashboard/estados`).then((response) => setEstados(response.data));
-    Axios.get(`${API}/dashboard/areas`).then((response) => setAreas(response.data));
-    Axios.get(`${API}/dashboard/prioridades`).then((response) => setPrioridades(response.data));
-    Axios.get(`${API}/dashboard/tipos`).then((response) => setTipos(response.data));
+    Axios.get(`${API}/dashboard/estados`).then((response) => setEstados(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/areas`).then((response) => setAreas(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/prioridades`).then((response) => setPrioridades(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/tipos`).then((response) => setTipos(response.data)).catch((err) => setError(mensajeError(err)));
   }
 
   useEffect(() => {
