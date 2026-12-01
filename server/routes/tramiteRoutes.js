@@ -180,7 +180,7 @@ router.put("/tramite/update", (req, res) => {
     const canal = req.body.canal;
     const documentos_completos = req.body.documentos_completos ? 1 : 0;
 
-    db.query(`SELECT tt.plazo_dias, c.es_vulnerable,
+    db.query(`SELECT tt.plazo_dias, c.es_vulnerable, t.prioridad, t.puntaje_prioridad, t.prioridad_manual,
                      DATEDIFF(DATE(t.fecha_registro) + INTERVAL tt.plazo_dias DAY, CURDATE()) AS dias_restantes
               FROM tramite t, tipo_tramite tt, ciudadano c
               WHERE t.id=? AND tt.id=? AND c.id=?`,
@@ -195,16 +195,20 @@ router.put("/tramite/update", (req, res) => {
                     console.log(errML);
                     return res.status(500).send("No se pudo cargar el modelo de Machine Learning.");
                 }
-                const resultado = ml.predecir(modelo, {
+                const prediccion = ml.predecir(modelo, {
                     tipo_tramite_id: tipo_tramite_id,
                     canal: canal,
                     es_vulnerable: datos[0].es_vulnerable,
                     documentos_completos: documentos_completos,
                     situacion_plazo: ml.calcularSituacionPlazo(datos[0].dias_restantes, datos[0].plazo_dias)
                 });
+                // Si el personal corrigio la prioridad, editar el expediente la conserva
+                const resultado = datos[0].prioridad_manual
+                    ? { prioridad: datos[0].prioridad, puntaje: datos[0].puntaje_prioridad }
+                    : prediccion;
 
                 db.query(`UPDATE tramite SET ciudadano_id=?, tipo_tramite_id=?, empleado_id=?, asunto=?, descripcion=?, folios=?, canal=?,
-                          documentos_completos=?, prioridad=?, puntaje_prioridad=?, prioridad_manual=0,
+                          documentos_completos=?, prioridad=?, puntaje_prioridad=?,
                           fecha_limite = DATE(fecha_registro) + INTERVAL ? DAY, fecha_actualizacion=NOW()
                           WHERE id=?`,
                     [ciudadano_id, tipo_tramite_id, empleado_id, asunto, descripcion, folios, canal,
@@ -245,6 +249,14 @@ router.put("/tramite/estado", (req, res) => {
         const anterior = actual[0].estado;
         const codigo = actual[0].codigo_expediente;
 
+        // Un expediente cerrado solo lo reabre un administrador
+        // (el unico paso normal desde APROBADO es FINALIZADO)
+        const cerrado = anterior === "FINALIZADO" || anterior === "RECHAZADO" ||
+            (anterior === "APROBADO" && estado !== "FINALIZADO");
+        if (cerrado && req.usuario.rol !== "ADMINISTRADOR") {
+            return res.status(403).send("El expediente está " + ETIQUETAS[anterior] + ". Solo un administrador puede cambiarlo.");
+        }
+
         db.query('UPDATE tramite SET estado=?, fecha_actualizacion=NOW() WHERE id=?', [estado, id], (err2) => {
             if (err2) {
                 console.log(err2);
@@ -281,7 +293,7 @@ router.put("/tramite/prioridad", (req, res) => {
         return res.status(400).send("Prioridad no válida.");
     }
 
-    db.query(`SELECT t.tipo_tramite_id, t.canal, t.documentos_completos, c.es_vulnerable, tt.plazo_dias,
+    db.query(`SELECT t.prioridad, t.tipo_tramite_id, t.canal, t.documentos_completos, c.es_vulnerable, tt.plazo_dias,
                      DATEDIFF(t.fecha_limite, CURDATE()) AS dias_restantes
               FROM tramite t
               INNER JOIN ciudadano c ON c.id = t.ciudadano_id
@@ -292,6 +304,10 @@ router.put("/tramite/prioridad", (req, res) => {
             return res.status(500).send("No se encontró el trámite.");
         }
         const d = datos[0];
+        // Sin cambio no hay nada que aprender: no se repite el caso en el dataset
+        if (d.prioridad === prioridad) {
+            return res.send("La prioridad ya era " + prioridad + ". No se registró ningún cambio.");
+        }
         db.query('UPDATE tramite SET prioridad=?, puntaje_prioridad=?, prioridad_manual=1, fecha_actualizacion=NOW() WHERE id=?',
             [prioridad, puntajes[prioridad], id], (err2) => {
                 if (err2) {

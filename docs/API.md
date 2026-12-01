@@ -1,7 +1,10 @@
 # Rutas de la API (servidor `http://localhost:3001`)
 
 Todas las rutas exigen haber iniciado sesión (cabecera `Authorization: Bearer <token>`), **excepto** las marcadas como *pública*.
-Las marcadas como *admin* solo las puede usar el rol ADMINISTRADOR (para crear, editar o eliminar).
+Las marcadas como *admin* solo las puede usar el rol ADMINISTRADOR (para crear, editar o eliminar; en `/usuarios` y `/postulantes`, también para consultar).
+
+El servidor revisa cada petición antes de usarla (`middleware/validar.js`): un dato con formato o valor no permitido responde **400**, y editar, eliminar o usar un registro que no existe responde **404**.
+`PUT /consulta/leido` pide `codigo` y `dni`; tras 10 datos incorrectos, la consulta pública responde **429** durante 5 minutos.
 
 | Integrante | Archivo | Método | Ruta | Acceso |
 |---|---|---|---|---|
@@ -49,7 +52,7 @@ Las marcadas como *admin* solo las puede usar el rol ADMINISTRADOR (para crear, 
 | 2 | `routes/tramiteRoutes.js` | PUT | `/tramite/estado` | con sesión |
 | 2 | `routes/tramiteRoutes.js` | PUT | `/tramite/prioridad` | con sesión |
 | 2 | `routes/tramiteRoutes.js` | GET | `/tramite/seguimiento/:id` | con sesión |
-| 2 | `routes/tramiteRoutes.js` | DELETE | `/tramite/delete/:id` | con sesión |
+| 2 | `routes/tramiteRoutes.js` | DELETE | `/tramite/delete/:id` | admin |
 | 3 | `routes/convocatoriaRoutes.js` | POST | `/convocatoria/create` | admin |
 | 3 | `routes/convocatoriaRoutes.js` | GET | `/convocatorias` | con sesión |
 | 3 | `routes/convocatoriaRoutes.js` | PUT | `/convocatoria/update` | admin |
@@ -62,7 +65,7 @@ Las marcadas como *admin* solo las puede usar el rol ADMINISTRADOR (para crear, 
 | 3 | `routes/notificacionRoutes.js` | GET | `/consulta/:codigo/:dni` | pública |
 | 3 | `routes/notificacionRoutes.js` | PUT | `/consulta/leido` | pública |
 | 3 | `routes/postulanteRoutes.js` | POST | `/postulante/create` | admin |
-| 3 | `routes/postulanteRoutes.js` | GET | `/postulantes/:convocatoria_id` | con sesión |
+| 3 | `routes/postulanteRoutes.js` | GET | `/postulantes/:convocatoria_id` | admin |
 | 3 | `routes/postulanteRoutes.js` | PUT | `/postulante/update` | admin |
 | 3 | `routes/postulanteRoutes.js` | DELETE | `/postulante/delete/:id` | admin |
 | 3 | `routes/postulanteRoutes.js` | POST | `/curriculos/evaluar/:convocatoria_id` | admin |

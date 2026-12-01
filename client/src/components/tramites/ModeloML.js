@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, formatoFechaHora, mensajeError } from '../../config';
+import { API, COLOR_SELLO, formatoFechaHora, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -41,12 +41,12 @@ function ModeloML() {
   }
 
   const getModelos = () => {
-    Axios.get(`${API}/ml/modelos`).then((response) => setModelos(response.data));
+    Axios.get(`${API}/ml/modelos`).then((response) => setModelos(response.data)).catch(avisarError);
   }
 
   useEffect(() => {
     getEvaluacion();
-    Axios.get(`${API}/tipos`).then((response) => setTipos(response.data));
+    Axios.get(`${API}/tipos`).then((response) => setTipos(response.data)).catch(avisarError);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

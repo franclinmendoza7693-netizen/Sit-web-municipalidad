@@ -65,18 +65,39 @@ router.put("/convocatoria/update", (req, res) => {
     const fecha_fin = req.body.fecha_fin;
     const estado = req.body.estado;
 
-    db.query(`UPDATE convocatoria SET area_id=?, codigo=?, titulo=?, perfil_requerido=?, experiencia_minima=?, vacantes=?,
-              fecha_inicio=?, fecha_fin=?, estado=? WHERE id=?`,
-        [area_id, codigo, titulo, perfil_requerido, experiencia_minima, vacantes, fecha_inicio, fecha_fin, estado, id],
-        (err, result) => {
-            if (err) {
-                console.log(err);
-                res.status(500).send("No se pudo actualizar: " + err.sqlMessage);
-            } else {
-                res.send("Convocatoria actualizada con éxito!!");
-            }
+    // Se guardan los datos anteriores para saber si las evaluaciones siguen valiendo
+    db.query('SELECT titulo, perfil_requerido, experiencia_minima FROM convocatoria WHERE id=?', id, (errPrevio, previa) => {
+        if (errPrevio || previa.length === 0) {
+            console.log(errPrevio);
+            return res.status(500).send("No se encontró la convocatoria.");
         }
-    );
+        const cambioPerfil = previa[0].titulo !== titulo || previa[0].perfil_requerido !== perfil_requerido ||
+            previa[0].experiencia_minima !== Number(experiencia_minima);
+
+        db.query(`UPDATE convocatoria SET area_id=?, codigo=?, titulo=?, perfil_requerido=?, experiencia_minima=?, vacantes=?,
+                  fecha_inicio=?, fecha_fin=?, estado=? WHERE id=?`,
+            [area_id, codigo, titulo, perfil_requerido, experiencia_minima, vacantes, fecha_inicio, fecha_fin, estado, id],
+            (err, result) => {
+                if (err) {
+                    console.log(err);
+                    return res.status(500).send("No se pudo actualizar: " + err.sqlMessage);
+                }
+                if (!cambioPerfil) {
+                    return res.send("Convocatoria actualizada con éxito!!");
+                }
+                // Cambio el perfil: las evaluaciones anteriores ya no son validas
+                db.query('DELETE e FROM evaluacion_curriculum e INNER JOIN postulante p ON p.id = e.postulante_id WHERE p.convocatoria_id=?', id,
+                    (err2) => {
+                        if (err2) {
+                            console.log(err2);
+                            return res.status(500).send("Se actualizó, pero no se pudieron borrar las evaluaciones anteriores.");
+                        }
+                        res.send("Convocatoria actualizada con éxito!! Vuelva a evaluar los CV.");
+                    }
+                );
+            }
+        );
+    });
 });
 
 router.delete("/convocatoria/delete/:id", (req, res) => {

@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError } from '../../config';
+import { API, COLOR_SELLO, COLOR_PELIGRO, formatoFechaHora, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -105,7 +105,7 @@ function Usuarios({ usuarioActual }) {
 
   useEffect(() => {
     getUsuarios();
-    Axios.get(`${API}/empleados`).then((response) => setEmpleados(response.data));
+    Axios.get(`${API}/empleados`).then((response) => setEmpleados(response.data)).catch(avisarError);
   }, []);
 
   // Al elegir un empleado se sugiere su correo y su usuario
