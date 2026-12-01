@@ -7,7 +7,7 @@
 //  PUT    /notificacion/leido/:id     -> marcar como leida
 //  DELETE /notificacion/delete/:id    -> eliminar
 //  GET    /consulta/:codigo/:dni      -> CONSULTA PUBLICA del ciudadano
-//  PUT    /consulta/leido             -> el ciudadano marca sus alertas como leidas
+//  PUT    /consulta/leido             -> el ciudadano marca sus alertas (pide codigo + DNI)
 //
 //  Proteccion de datos (Ley 29733): la consulta publica exige CODIGO + DNI
 //  y devuelve el nombre del ciudadano parcialmente oculto.
@@ -38,6 +38,9 @@ router.post("/notificacion/create", (req, res) => {
             if (err) {
                 console.log(err);
                 return res.status(500).send("No se pudo enviar la alerta: " + err.sqlMessage);
+            }
+            if (result.affectedRows === 0) {
+                return res.status(404).send("El expediente no existe. No se envió la alerta.");
             }
             db.query('SELECT c.correo, c.telefono FROM tramite t INNER JOIN ciudadano c ON c.id=t.ciudadano_id WHERE t.id=?', tramite_id,
                 (err2, datos) => {
@@ -115,9 +118,34 @@ router.delete("/notificacion/delete/:id", (req, res) => {
 });
 
 // ---------------------------------------------------------------------
+// Limite de la consulta publica: tras 10 datos incorrectos desde la misma
+// direccion, se espera 5 minutos (evita adivinar DNI por repeticion)
+// ---------------------------------------------------------------------
+const MAX_FALLOS = 10;
+const MINUTOS_ESPERA = 5;
+const fallos = new Map(); // ip -> { total, hasta }
+
+function limitarConsultas(req, res, next) {
+    const registro = fallos.get(req.ip);
+    if (registro && registro.hasta < Date.now()) {
+        fallos.delete(req.ip);
+    } else if (registro && registro.total >= MAX_FALLOS) {
+        return res.status(429).send("Demasiados intentos con datos incorrectos. Intente en " + MINUTOS_ESPERA + " minutos.");
+    }
+    next();
+}
+
+function anotarFallo(ip) {
+    const registro = fallos.get(ip) || { total: 0, hasta: 0 };
+    registro.total += 1;
+    registro.hasta = Date.now() + MINUTOS_ESPERA * 60000;
+    fallos.set(ip, registro);
+}
+
+// ---------------------------------------------------------------------
 // CONSULTA PUBLICA: el ciudadano ve su tramite, historial y alertas
 // ---------------------------------------------------------------------
-router.get("/consulta/:codigo/:dni", (req, res) => {
+router.get("/consulta/:codigo/:dni", limitarConsultas, (req, res) => {
     const codigo = req.params.codigo;
     const dni = req.params.dni;
 
@@ -137,6 +165,7 @@ router.get("/consulta/:codigo/:dni", (req, res) => {
                 return res.status(500).send(err.sqlMessage);
             }
             if (tramite.length === 0) {
+                anotarFallo(req.ip);
                 return res.status(404).send("No existe un expediente con ese código y DNI.");
             }
             const t = tramite[0];
@@ -161,17 +190,29 @@ router.get("/consulta/:codigo/:dni", (req, res) => {
     );
 });
 
-router.put("/consulta/leido", (req, res) => {
-    const tramite_id = req.body.tramite_id;
+// Pide codigo y DNI, igual que la consulta: nadie marca alertas ajenas
+router.put("/consulta/leido", limitarConsultas, (req, res) => {
+    const codigo = req.body.codigo;
+    const dni = req.body.dni;
 
-    db.query('UPDATE notificacion SET leido=1 WHERE tramite_id=?', tramite_id,
-        (err, result) => {
+    db.query(`SELECT t.id FROM tramite t INNER JOIN ciudadano c ON c.id = t.ciudadano_id
+              WHERE t.codigo_expediente=? AND c.dni=?`, [codigo, dni],
+        (err, tramite) => {
             if (err) {
                 console.log(err);
-                res.status(500).send(err.sqlMessage);
-            } else {
-                res.send("Notificaciones marcadas como leídas");
+                return res.status(500).send(err.sqlMessage);
             }
+            if (tramite.length === 0) {
+                anotarFallo(req.ip);
+                return res.status(404).send("No existe un expediente con ese código y DNI.");
+            }
+            db.query('UPDATE notificacion SET leido=1 WHERE tramite_id=?', tramite[0].id, (err2) => {
+                if (err2) {
+                    console.log(err2);
+                    return res.status(500).send(err2.sqlMessage);
+                }
+                res.send("Notificaciones marcadas como leídas");
+            });
         }
     );
 });

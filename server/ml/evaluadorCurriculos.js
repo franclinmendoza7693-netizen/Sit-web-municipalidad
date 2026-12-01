@@ -42,7 +42,9 @@ function tokenizar(texto) {
 
 // 2. Frecuencia de terminos (TF normalizado por la longitud del documento)
 function calcularTF(tokens) {
-    const tf = {};
+    // Object.create(null): un objeto sin nombres propios, para que una palabra
+    // como "constructor" se cuente igual que las demas
+    const tf = Object.create(null);
     tokens.forEach((t) => { tf[t] = (tf[t] || 0) + 1; });
     Object.keys(tf).forEach((t) => { tf[t] = tf[t] / tokens.length; });
     return tf;
@@ -51,11 +53,11 @@ function calcularTF(tokens) {
 // 3. IDF de todo el corpus (perfil + curriculums)
 function calcularIDF(documentosTokens) {
     const N = documentosTokens.length;
-    const df = {};
+    const df = Object.create(null);
     documentosTokens.forEach((tokens) => {
         new Set(tokens).forEach((t) => { df[t] = (df[t] || 0) + 1; });
     });
-    const idf = {};
+    const idf = Object.create(null);
     Object.keys(df).forEach((t) => { idf[t] = Math.log((1 + N) / (1 + df[t])) + 1; });
     return idf;
 }
@@ -63,7 +65,7 @@ function calcularIDF(documentosTokens) {
 // 4. Vector TF-IDF
 function vectorTFIDF(tokens, idf) {
     const tf = calcularTF(tokens);
-    const vector = {};
+    const vector = Object.create(null);
     Object.keys(tf).forEach((t) => { vector[t] = tf[t] * (idf[t] || 0); });
     return vector;
 }

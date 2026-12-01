@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, ESTADOS, COLOR_SELLO, formatoFecha, formatoFechaHora, mensajeError } from '../../config';
+import { API, ESTADOS, COLOR_SELLO, formatoFecha, formatoFechaHora, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -35,7 +35,7 @@ function ConsultaTramite() {
           toast: true,
           position: "top-end",
           icon: "info",
-          title: nueva.titulo,
+          titleText: nueva.titulo, // titleText: se muestra como texto, nunca como HTML
           text: nueva.mensaje,
           showConfirmButton: false,
           timer: 6000,
@@ -74,9 +74,9 @@ function ConsultaTramite() {
   }, [consulta]);
 
   const marcarLeidas = () => {
-    Axios.put(`${API}/consulta/leido`, { tramite_id: resultado.tramite.id }).then(() => {
+    Axios.put(`${API}/consulta/leido`, { codigo: consulta.codigo, dni: consulta.dni }).then(() => {
       buscar(consulta.codigo, consulta.dni, false);
-    });
+    }).catch(avisarError);
   }
 
   const dejarDeSeguir = () => {

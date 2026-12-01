@@ -34,10 +34,10 @@ function Dashboard() {
     }).catch((err) => {
       setError(mensajeError(err));
     });
-    Axios.get(`${API}/dashboard/estados`).then((response) => setEstados(response.data));
-    Axios.get(`${API}/dashboard/areas`).then((response) => setAreas(response.data));
-    Axios.get(`${API}/dashboard/prioridades`).then((response) => setPrioridades(response.data));
-    Axios.get(`${API}/dashboard/tipos`).then((response) => setTipos(response.data));
+    Axios.get(`${API}/dashboard/estados`).then((response) => setEstados(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/areas`).then((response) => setAreas(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/prioridades`).then((response) => setPrioridades(response.data)).catch((err) => setError(mensajeError(err)));
+    Axios.get(`${API}/dashboard/tipos`).then((response) => setTipos(response.data)).catch((err) => setError(mensajeError(err)));
   }
 
   useEffect(() => {
