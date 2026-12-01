@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import Axios from 'axios';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
-import { API, COLOR_SELLO, COLOR_PELIGRO, mensajeError } from '../../config';
+import { API, COLOR_SELLO, COLOR_PELIGRO, mensajeError, avisarError } from '../../config';
 
 const MySwal = withReactContent(Swal);
 
@@ -104,7 +104,7 @@ function Empleados() {
   const getAreas = () => {
     Axios.get(`${API}/areas`).then((response) => {
       setAreas(response.data);
-    });
+    }).catch(avisarError);
   }
 
   useEffect(() => {

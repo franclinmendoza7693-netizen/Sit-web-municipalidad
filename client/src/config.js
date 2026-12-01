@@ -5,6 +5,7 @@
 // =====================================================================
 
 import Axios from 'axios';
+import Swal from 'sweetalert2';
 
 // Direccion del servidor Node (server/index.js escucha en el puerto 3001)
 export const API = "http://localhost:3001";
@@ -73,6 +74,13 @@ export const formatoFechaHora = (texto) => {
     return new Date(texto.replace(" ", "T")).toLocaleString("es-PE", {
         day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
     });
+};
+
+// Para los .catch() sin tratamiento propio: muestra el motivo del error.
+// El 401 (sesion vencida) ya lo atiende App.js, por eso aqui se ignora.
+export const avisarError = (error) => {
+    if (error.response && error.response.status === 401) return;
+    Swal.fire({ title: "No se pudo completar", text: mensajeError(error), icon: "error", confirmButtonColor: COLOR_SELLO });
 };
 
 // Mensaje claro cuando el servidor responde con error o esta apagado
